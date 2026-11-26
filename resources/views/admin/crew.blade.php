@@ -112,8 +112,8 @@
                     <label class="text-xs font-semibold text-gray-600 mb-1 block">Pilih Crew</label>
                     <select name="id_crew" required class="w-full border rounded-lg p-2.5 text-xs focus:outline-none focus:border-[#1e314b]">
                         <option value="">-- Pilih Crew NOMIMOS --</option>
-                        @foreach($masterCrew as$c)
-                            <option value="{{ $c->id_crew }}">{{ $c->nama_crew }} - Username: {{$c->user->username ?? '' }}</option>
+                        @foreach($masterCrew as $c)
+                            <option value="{{ $c->id_crew }}">{{ $c->nama_crew }} - Username: {{ $c->user->username ?? '' }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -158,7 +158,7 @@
                 <div>
                     <label class="text-xs font-semibold text-gray-600 mb-1 block">Pilih Crew</label>
                     <select name="id_crew" :value="editData?.id_crew" required class="w-full border rounded-lg p-2.5 text-xs focus:outline-none focus:border-[#1e314b]">
-                        @foreach($masterCrew as$c)
+                        @foreach($masterCrew as $c)
                             <option value="{{ $c->id_crew }}">{{ $c->nama_crew }}</option>
                         @endforeach
                     </select>
@@ -191,32 +191,34 @@
 
 </main>
 
+@php
+    $mappedEvents = $events->map(function($e) {
+        return [
+            'id' => $e->id_pemesanan,
+            'bulan' => \Carbon\Carbon::parse($e->tgl_acara)->format('m'),
+            'nama' => ($e->klien->nama_pria ?? '') . ' & ' . ($e->klien->nama_wanita ?? ''),
+            'tglAcaraFormatted' => \Carbon\Carbon::parse($e->tgl_acara)->translatedFormat('d F Y'),
+            'tglAcaraRaw' => \Carbon\Carbon::parse($e->tgl_acara)->format('d/m/Y'),
+            'lokasi' => $e->lokasi_acara,
+            'crews' => $e->penugasanCrews->map(function($pc) {
+                return [
+                    'id_laporan' => $pc->id_laporan,
+                    'id_crew' => $pc->id_crew,
+                    'nama_crew' => $pc->crew->nama_crew ?? '-',
+                    'username' => $pc->crew->user->username ?? '-',
+                    'no_hp' => $pc->crew->no_hp ?? '-',
+                    'jobdesk' => $pc->jobdesk,
+                ];
+            })->values()
+        ];
+    })->values();
+@endphp
+
 <!-- SCRIPT FILTERING & EDIT MODAL FIX -->
 <script>
-    const rawEvents = [
-        @foreach($events as$e)
-        {
-            id: {{ $e->id_pemesanan }},
-            bulan: '{{ \Carbon\Carbon::parse($e->tgl_acara)->format("m") }}',
-            nama: {!! json_encode(($e->klien->nama_pria ?? '') . ' & ' . ($e->klien->nama_wanita ?? '')) !!},
-            tglAcaraFormatted: '{{ \Carbon\Carbon::parse($e->tgl_acara)->translatedFormat("d F Y") }}',
-            tglAcaraRaw: '{{ \Carbon\Carbon::parse($e->tgl_acara)->format("d/m/Y") }}',
-            lokasi: {!! json_encode($e->lokasi_acara) !!},
-            crews: [
-                @foreach($e->penugasanCrews as$pc)
-                {
-                    id_laporan: {{ $pc->id_laporan }},
-                    id_crew: {{ $pc->id_crew }},
-                    nama_crew: {!! json_encode($pc->crew->nama_crew ?? '-') !!},
-                    username: {!! json_encode($pc->crew->user->username ?? '-') !!},
-                    no_hp: {!! json_encode($pc->crew->no_hp ?? '-') !!},
-                    jobdesk: {!! json_encode($pc->jobdesk) !!}
-                },
-                @endforeach
-            ]
-        },
-        @endforeach
-    ];
+    const rawEvents = @json($mappedEvents);
+    const baseUrlCrew = "{{ url('/admin/crew') }}";
+    const csrfToken = "{{ csrf_token() }}";
 
     function filterKlienByBulan() {
         const selectedBulan = document.getElementById('filterBulan').value;
@@ -278,9 +280,9 @@
                                     class="bg-amber-500/10 text-amber-700 hover:bg-amber-500 hover:text-white px-3 py-1 rounded-md text-xs font-semibold transition-all">
                                 Edit
                             </button>
-                            <form action="{{ url('/admin/crew') }}/${pc.id_laporan}" method="POST" class="inline" onsubmit="return confirm('Batalkan penugasan crew ini?')">
-                                @csrf
-                                @method('DELETE')
+                            <form action="${baseUrlCrew}/${pc.id_laporan}" method="POST" class="inline" onsubmit="return confirm('Batalkan penugasan crew ini?')">
+                                <input type="hidden" name="_token" value="${csrfToken}">
+                                <input type="hidden" name="_method" value="DELETE">
                                 <button type="submit" class="bg-red-500/10 text-red-600 hover:bg-red-600 hover:text-white px-3 py-1 rounded-md text-xs font-semibold transition-all">
                                     Hapus
                                 </button>
@@ -325,5 +327,5 @@
         filterKlienByBulan();
     });
 </script>
-<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 @endsection

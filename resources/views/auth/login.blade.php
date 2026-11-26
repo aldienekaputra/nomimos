@@ -17,16 +17,16 @@
         }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen flex flex-col justify-center items-center py-12 px-4 sm:px-6 lg:px-8">
+<body class="bg-gray-50 min-h-screen flex flex-col justify-center items-center py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
 
     <!-- WRAPPER UTAMA -->
-    <div class="max-w-4xl w-full space-y-6">
+    <div class="max-w-4xl w-full space-y-5 sm:space-y-6">
         
         <!-- CARD CONTAINER BERBAYANG (BG WHITE, SHADOW-XL) -->
-        <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden grid md:grid-cols-2">
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden grid grid-cols-1 md:grid-cols-2">
             
             <!-- SISI KIRI: FORM LOGIN -->
-            <div class="p-8 sm:p-10 md:p-12 flex flex-col justify-between space-y-6">
+            <div class="p-6 sm:p-10 md:p-12 flex flex-col justify-between space-y-5 sm:space-y-6">
                 <!-- LOGO -->
                 <div>
                     <a href="{{ route('landing') }}" class="font-serif-title text-2xl font-bold tracking-wider text-black block hover:opacity-80 transition-opacity">
@@ -35,11 +35,11 @@
                 </div>
 
                 <!-- PERIKSA TAG FORM INI -->
-                <form action="{{ route('login') }}" method="POST" class="space-y-5">
+                <form action="{{ route('login') }}" method="POST" class="space-y-4 sm:space-y-5">
                     @csrf <!-- WAJIB ADA AGAR TIDAK REFLECTION EXPIRED -->
 
                     <div>
-                        <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-black mb-1">Welcome Back to NOMIMOS</h2>
+                        <h2 class="font-serif-title text-xl sm:text-2xl md:text-3xl font-bold text-black mb-1">Welcome Back to NOMIMOS</h2>
                         <p class="text-xs md:text-sm text-gray-500">Please enter your details to access your wedding dashboard.</p>
                     </div>
                     
@@ -47,6 +47,12 @@
                     @if ($errors->any())
                         <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-xl text-xs">
                             {{ $errors->first() }}
+                        </div>
+                    @endif
+
+                    @if (session('success'))
+                        <div class="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-xl text-xs">
+                            {{ session('success') }}
                         </div>
                     @endif
 
@@ -72,9 +78,9 @@
                     </div>
 
                     <!-- TOMBOL SUBMIT (PASTIKAN type="submit") -->
-                    <div class="space-y-4 pt-2">
+                    <div class="pt-1 sm:pt-2">
                         <button type="submit" 
-                                class="bg-[#1e314b] text-white px-8 py-2.5 rounded-lg text-sm font-semibold tracking-wide hover:bg-slate-800 transition-colors duration-200">
+                                class="w-full sm:w-auto bg-[#1e314b] text-white px-8 py-2.5 rounded-xl sm:rounded-lg text-sm font-semibold tracking-wide hover:bg-slate-800 transition-colors duration-200 shadow-sm">
                             Login
                         </button>
                     </div>
@@ -99,7 +105,7 @@
 
         <!-- BUTTON KEMBALI KE HALAMAN UTAMA (DI BAWAH CARD) -->
         <div class="text-center">
-            <a href="{{ route('landing') }}" class="inline-flex items-center text-sm text-gray-500 hover:text-[#1e314b] font-medium transition-colors gap-2">
+            <a href="{{ route('landing') }}" class="inline-flex items-center text-xs sm:text-sm text-gray-500 hover:text-[#1e314b] font-medium transition-colors gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -108,19 +114,6 @@
         </div>
 
     </div>
-
-    <!-- ALERT PESAN ERROR ATAU SUKSES -->
-    @if ($errors->any())
-        <div class="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl text-xs mb-4">
-            {{ $errors->first() }}
-        </div>
-    @endif
-
-    @if (session('success'))
-        <div class="bg-green-50 border border-green-200 text-green-600 px-4 py-3 rounded-xl text-xs mb-4">
-            {{ session('success') }}
-        </div>
-    @endif
     
 </body>
 </html>

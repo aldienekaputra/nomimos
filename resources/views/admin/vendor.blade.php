@@ -3,29 +3,29 @@
 @section('title', 'Vendor')
 
 @section('content')
-<main class="flex-1 p-8 overflow-y-auto space-y-6 bg-[#e9eff6]" x-data="{ showAddModal: false, editData: null }">
+<main class="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto space-y-6 bg-[#e9eff6]" x-data="{ showAddModal: false, editData: null }">
     
     <!-- NOTIFIKASI SUKSES -->
     @if(session('success'))
-    <div class="bg-emerald-600 text-white p-4 rounded-xl shadow-sm text-sm font-medium flex justify-between items-center">
+    <div class="bg-emerald-600 text-white p-4 rounded-xl shadow-sm text-xs sm:text-sm font-medium flex justify-between items-center gap-3">
         <span>{{ session('success') }}</span>
-        <button onclick="this.parentElement.remove()" class="font-bold text-lg">&times;</button>
+        <button onclick="this.parentElement.remove()" class="font-bold text-lg leading-none">&times;</button>
     </div>
     @endif
 
     <!-- HEADER BAR: JUDUL & FILTER DROPDOWN TERKONEKSI INTERAKTIF -->
-    <div class="flex justify-between items-center bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 gap-4">
         <div>
-            <h2 class="font-serif-title text-2xl font-bold text-black">Vendor Acara</h2>
+            <h2 class="font-serif-title text-xl sm:text-2xl font-bold text-black">Vendor Acara</h2>
             <p class="text-xs text-gray-500 mt-0.5">Filter bulan acara untuk mempersempit daftar pengantin</p>
         </div>
         
-        <div class="flex items-center gap-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
             <!-- 1. FILTER BULAN -->
-            <div class="flex flex-col">
+            <div class="flex flex-col w-full sm:w-auto">
                 <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">1. Pilih Bulan Acara</label>
                 <select id="filterBulan" onchange="filterKlienByBulan()" 
-                        class="bg-[#f8fafc] border border-gray-300 text-gray-800 text-xs font-semibold rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#1e314b] shadow-sm cursor-pointer">
+                        class="w-full bg-[#f8fafc] border border-gray-300 text-gray-800 text-xs font-semibold rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#1e314b] shadow-sm cursor-pointer">
                     <option value="">-- Semua Bulan --</option>
                     <option value="01">Januari</option>
                     <option value="02">Februari</option>
@@ -43,40 +43,42 @@
             </div>
 
             <!-- 2. FILTER NAMA PENGANTIN -->
-            <div class="flex flex-col">
+            <div class="flex flex-col w-full sm:w-auto">
                 <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">2. Pilih Pengantin</label>
                 <select id="filterKlien" onchange="renderTableVendor(this.value)" 
-                        class="bg-[#f8fafc] border border-gray-300 text-gray-800 text-xs font-semibold rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#1e314b] shadow-sm min-w-[240px] cursor-pointer">
+                        class="w-full bg-[#f8fafc] border border-gray-300 text-gray-800 text-xs font-semibold rounded-xl px-4 py-2.5 focus:outline-none focus:border-[#1e314b] shadow-sm min-w-0 sm:min-w-[240px] cursor-pointer">
                 </select>
             </div>
         </div>
     </div>
 
     <!-- AREA KONTEN TABEL VENDOR -->
-    <div id="contentArea" class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 space-y-4 min-h-[420px]">
-        <div class="flex justify-between items-center mb-2 border-b pb-4">
+    <div id="contentArea" class="bg-white rounded-2xl p-4 sm:p-6 md:p-8 shadow-sm border border-gray-100 space-y-4 min-h-[420px]">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-2 border-b pb-4">
             <div>
-                <h3 id="tableTitle" class="font-serif-title text-xl font-bold text-black">Daftar Vendor</h3>
+                <h3 id="tableTitle" class="font-serif-title text-lg sm:text-xl font-bold text-black">Daftar Vendor</h3>
                 <p id="tableSubtitle" class="text-xs text-gray-500">Tanggal Acara: -</p>
             </div>
             
-            <button @click="showAddModal = true" class="bg-[#1e314b] text-white text-xs px-4 py-2.5 rounded-xl font-semibold hover:bg-slate-800 transition-colors flex items-center gap-1.5 shadow-sm">
+            <button @click="showAddModal = true" class="w-full sm:w-auto justify-center bg-[#1e314b] text-white text-xs px-4 py-2.5 rounded-xl font-semibold hover:bg-slate-800 transition-colors flex items-center gap-1.5 shadow-sm">
                 <span>+</span> Tambah Vendor
             </button>
         </div>
 
+        <div class="text-[11px] text-gray-400 sm:hidden">← Geser tabel ke samping →</div>
+
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm border-separate border-spacing-y-2">
+            <table class="w-full text-left text-sm border-separate border-spacing-y-2 min-w-[780px]">
                 <thead>
                     <tr class="font-serif-title font-bold text-black border-b border-gray-200 text-xs uppercase tracking-wider">
-                        <th class="py-3 px-4">Nama Vendor</th>
-                        <th class="py-3 px-4">Kategori</th>
-                        <th class="py-3 px-4">Nominal DP</th>
-                        <th class="py-3 px-4">Nominal Pelunasan</th>
-                        <th class="py-3 px-4">Total</th>
-                        <th class="py-3 px-4">Tgl Bayar</th>
-                        <th class="py-3 px-4 text-center">Status</th>
-                        <th class="py-3 px-4 text-center w-36">Aksi</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Nama Vendor</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Kategori</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Nominal DP</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Nominal Pelunasan</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Total</th>
+                        <th class="py-3 px-4 whitespace-nowrap">Tgl Bayar</th>
+                        <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
+                        <th class="py-3 px-4 text-center w-36 whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="vendorTableBody" class="divide-y divide-gray-100 text-gray-800">
@@ -86,13 +88,13 @@
     </div>
 
     <!-- AREA EMPTY STATE -->
-    <div id="emptyArea" class="hidden bg-white rounded-2xl p-12 text-center border border-gray-100 text-slate-400 text-sm">
+    <div id="emptyArea" class="hidden bg-white rounded-2xl p-8 sm:p-12 text-center border border-gray-100 text-slate-400 text-sm">
         Tidak ditemukan acara pengantin pada bulan terpilih.
     </div>
 
     <!-- MODAL ADD VENDOR -->
     <div x-show="showAddModal" style="display: none;" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" x-data="{ isVendorBaru: true }">
-        <div class="bg-white rounded-2xl p-6 w-full max-w-md space-y-4 shadow-xl relative" @click.outside="showAddModal = false">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 w-full max-w-md space-y-4 shadow-xl relative max-h-[90vh] overflow-y-auto" @click.outside="showAddModal = false">
             <div class="flex justify-between items-center border-b pb-3">
                 <h3 class="font-serif-title font-bold text-lg text-black">Tambah Vendor ke Acara</h3>
                 <button @click="showAddModal = false" class="text-gray-400 hover:text-gray-600 font-bold text-xl">&times;</button>
@@ -151,7 +153,7 @@
                 </template>
 
                 <!-- NOMINAL & TANGGAL -->
-                <div class="grid grid-cols-2 gap-2 pt-2 border-t">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t">
                     <div>
                         <label class="text-xs font-semibold text-gray-600 mb-1 block">Nominal DP (Rp)</label>
                         <input type="number" name="nominal_dp" value="0" required class="w-full border rounded-lg p-2.5 text-xs focus:outline-none focus:border-[#1e314b]">
@@ -185,7 +187,7 @@
 
     <!-- MODAL EDIT VENDOR -->
     <div x-show="editData" style="display: none;" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-        <div class="bg-white rounded-2xl p-6 w-full max-w-md space-y-4 shadow-xl relative" @click.outside="editData = null">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 w-full max-w-md space-y-4 shadow-xl relative max-h-[90vh] overflow-y-auto" @click.outside="editData = null">
             <div class="flex justify-between items-center border-b pb-3">
                 <h3 class="font-serif-title font-bold text-lg text-black">Edit Data Vendor</h3>
                 <button @click="editData = null" class="text-gray-400 hover:text-gray-600 font-bold text-xl">&times;</button>
@@ -212,7 +214,7 @@
                     </select>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
                         <label class="text-xs font-semibold text-gray-600 mb-1 block">Nominal DP (Rp)</label>
                         <input type="number" name="nominal_dp" :value="editData?.nominal_dp" required class="w-full border rounded-lg p-2.5 text-xs focus:outline-none focus:border-[#1e314b]">
@@ -333,14 +335,14 @@
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50 transition-colors';
                 tr.innerHTML = `
-                    <td class="py-3 px-4 font-bold text-black">${pv.nama_vendor}</td>
-                    <td class="py-3 px-4 text-xs text-gray-600">${pv.kategori_vendor}</td>
-                    <td class="py-3 px-4 font-medium text-gray-700">${formatRupiah(pv.nominal_dp)}</td>
-                    <td class="py-3 px-4 font-medium text-gray-700">${formatRupiah(pv.nominal_pelunasan)}</td>
-                    <td class="py-3 px-4 font-bold text-[#1e314b]">${formatRupiah(total)}</td>
-                    <td class="py-3 px-4 text-xs text-gray-600">${pv.tgl_bayar_formatted}</td>
-                    <td class="py-3 px-4 text-center">${statusBadge}</td>
-                    <td class="py-3 px-4 text-center">
+                    <td class="py-3 px-4 font-bold text-black whitespace-nowrap">${pv.nama_vendor}</td>
+                    <td class="py-3 px-4 text-xs text-gray-600 whitespace-nowrap">${pv.kategori_vendor}</td>
+                    <td class="py-3 px-4 font-medium text-gray-700 whitespace-nowrap">${formatRupiah(pv.nominal_dp)}</td>
+                    <td class="py-3 px-4 font-medium text-gray-700 whitespace-nowrap">${formatRupiah(pv.nominal_pelunasan)}</td>
+                    <td class="py-3 px-4 font-bold text-[#1e314b] whitespace-nowrap">${formatRupiah(total)}</td>
+                    <td class="py-3 px-4 text-xs text-gray-600 whitespace-nowrap">${pv.tgl_bayar_formatted}</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap">${statusBadge}</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap">
                         <div class="flex items-center justify-center gap-2">
                             <button type="button" onclick="openEditVendorModal(${pv.id_pay_vendor}, ${event.id})" 
                                     class="bg-amber-500/10 text-amber-700 hover:bg-amber-500 hover:text-white px-3 py-1 rounded-md text-xs font-semibold transition-all">

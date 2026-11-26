@@ -49,14 +49,24 @@
         }
     </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen" x-data="{ mobileMenuOpen: false }">
 
     <!-- NAVBAR HEADER -->
     <header class="bg-white border-b border-gray-100 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-8 h-20 flex justify-between items-center">
-            <a href="{{ route('landing') }}" class="font-serif-title text-3xl font-bold text-black tracking-tight no-underline">
-                Nomimos
-            </a>
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 md:h-20 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <!-- TOMBOL HAMBURGER MOBILE -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" type="button" class="md:hidden text-gray-800 p-1.5 rounded-lg hover:bg-gray-100 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path x-show="mobileMenuOpen" style="display: none;" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+
+                <a href="{{ route('landing') }}" class="font-serif-title text-2xl md:text-3xl font-bold text-black tracking-tight no-underline">
+                    Nomimos
+                </a>
+            </div>
             
             <nav class="hidden md:flex space-x-12 text-sm font-normal text-gray-800">
                 <a href="{{ route('landing') }}" class="{{ request()->routeIs('landing') ? 'font-semibold text-black' : 'hover:text-blue-900' }} no-underline">Home</a>
@@ -67,36 +77,43 @@
             <div>
                 @auth
                     <!-- JIKA SUDAH LOGIN -->
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 sm:gap-3">
                         <!-- TOMBOL DASHBOARD UTAMA -->
                         <a href="{{ Auth::user()->role === 'Admin' ? route('admin.dashboard') : (Auth::user()->role === 'Crew' ? route('crew.dashboard') : route('klien.dashboard')) }}" 
-                           class="bg-[#1e314b] text-white px-5 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition-all shadow-sm no-underline flex items-center gap-1.5">
+                           class="bg-[#1e314b] text-white px-3 sm:px-5 py-2 rounded-xl text-xs font-semibold hover:bg-slate-800 transition-all shadow-sm no-underline flex items-center gap-1.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
                             </svg>
-                            Dashboard
+                            <span>Dashboard</span>
                         </a>
 
-                        <!-- TOMBOL LOGOUT (STYLE BUTTON DIPERBAGUS) -->
+                        <!-- TOMBOL LOGOUT -->
                         <form action="{{ route('logout') }}" method="POST" class="inline">
                             @csrf
                             <button type="submit" 
-                                    class="border border-rose-200 text-rose-600 bg-rose-50/50 hover:bg-rose-600 hover:text-white px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 shadow-sm flex items-center gap-1.5">
+                                    class="border border-rose-200 text-rose-600 bg-rose-50/50 hover:bg-rose-600 hover:text-white px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 shadow-sm flex items-center gap-1.5">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
                                 </svg>
-                                Logout
+                                <span class="hidden sm:inline">Logout</span>
                             </button>
                         </form>
                     </div>
                 @else
                     <!-- JIKA BELUM LOGIN -->
                     <a href="{{ route('login') }}" 
-                       class="bg-[#e2e8f0] text-[#1e314b] px-6 py-2 rounded-xl text-sm font-semibold hover:bg-[#1e314b] hover:text-white transition-all duration-300 shadow-sm no-underline">
+                       class="bg-[#e2e8f0] text-[#1e314b] px-4 sm:px-6 py-2 rounded-xl text-xs sm:text-sm font-semibold hover:bg-[#1e314b] hover:text-white transition-all duration-300 shadow-sm no-underline">
                         Login
                     </a>
                 @endauth
             </div>
+        </div>
+
+        <!-- DROPDOWN NAVIGASI MOBILE -->
+        <div x-show="mobileMenuOpen" style="display: none;" class="md:hidden bg-white border-t border-gray-100 px-4 py-3 space-y-2 shadow-lg">
+            <a href="{{ route('landing') }}" class="block px-3 py-2 rounded-lg text-sm {{ request()->routeIs('landing') ? 'font-bold bg-slate-100 text-black' : 'text-gray-700 hover:bg-gray-50' }} no-underline">Home</a>
+            <a href="{{ route('landing.booking') }}" class="block px-3 py-2 rounded-lg text-sm {{ request()->routeIs('landing.booking') ? 'font-bold bg-slate-100 text-black' : 'text-gray-700 hover:bg-gray-50' }} no-underline">Booking</a>
+            <a href="{{ route('landing.about') }}" class="block px-3 py-2 rounded-lg text-sm {{ request()->routeIs('landing.about') ? 'font-bold bg-slate-100 text-black' : 'text-gray-700 hover:bg-gray-50' }} no-underline">About Us</a>
         </div>
     </header>
 
@@ -106,8 +123,8 @@
     </main>
 
     <!-- BANNER CONTACT US -->
-    <section class="py-16 text-center bg-white border-t border-gray-100">
-        <h3 class="font-serif-title text-3xl font-normal text-black mb-1">Not sure where to start?</h3>
+    <section class="py-12 md:py-16 px-4 text-center bg-white border-t border-gray-100">
+        <h3 class="font-serif-title text-2xl md:text-3xl font-normal text-black mb-1">Not sure where to start?</h3>
         <p class="text-xs text-black mb-6">We're here to guide you every step of the way</p>
         <a href="https://wa.me/6282337572928" target="_blank" class="btn-contact-us">
             Contact Us
@@ -138,38 +155,38 @@
     <section class="bg-white py-6 overflow-hidden gallery-marquee-container">
         <div class="w-full overflow-hidden">
             <div class="animate-marquee-right flex items-center gap-4">
-                <div class="w-60 md:w-80 flex-shrink-0">
-                    <img src="{{ asset('images/foot1.webp') }}" alt="Portfolio 1" class="w-full h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
+                <div class="w-52 sm:w-60 md:w-80 flex-shrink-0">
+                    <img src="{{ asset('images/foot1.webp') }}" alt="Portfolio 1" class="w-full h-40 sm:h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
                 </div>
-                <div class="w-60 md:w-80 flex-shrink-0">
-                    <img src="{{ asset('images/foot2.webp') }}" alt="Portfolio 2" class="w-full h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
+                <div class="w-52 sm:w-60 md:w-80 flex-shrink-0">
+                    <img src="{{ asset('images/foot2.webp') }}" alt="Portfolio 2" class="w-full h-40 sm:h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
                 </div>
-                <div class="w-60 md:w-80 flex-shrink-0">
-                    <img src="{{ asset('images/foot3.webp') }}" alt="Portfolio 3" class="w-full h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
+                <div class="w-52 sm:w-60 md:w-80 flex-shrink-0">
+                    <img src="{{ asset('images/foot3.webp') }}" alt="Portfolio 3" class="w-full h-40 sm:h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
                 </div>
-                <div class="w-60 md:w-80 flex-shrink-0">
-                    <img src="{{ asset('images/foot4.webp') }}" alt="Portfolio 4" class="w-full h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
+                <div class="w-52 sm:w-60 md:w-80 flex-shrink-0">
+                    <img src="{{ asset('images/foot4.webp') }}" alt="Portfolio 4" class="w-full h-40 sm:h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
                 </div>
 
-                <div class="w-60 md:w-80 flex-shrink-0">
-                    <img src="{{ asset('images/foot1.webp') }}" alt="Portfolio 1" class="w-full h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
+                <div class="w-52 sm:w-60 md:w-80 flex-shrink-0">
+                    <img src="{{ asset('images/foot1.webp') }}" alt="Portfolio 1" class="w-full h-40 sm:h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
                 </div>
-                <div class="w-60 md:w-80 flex-shrink-0">
-                    <img src="{{ asset('images/foot2.webp') }}" alt="Portfolio 2" class="w-full h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
+                <div class="w-52 sm:w-60 md:w-80 flex-shrink-0">
+                    <img src="{{ asset('images/foot2.webp') }}" alt="Portfolio 2" class="w-full h-40 sm:h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
                 </div>
-                <div class="w-60 md:w-80 flex-shrink-0">
-                    <img src="{{ asset('images/foot3.webp') }}" alt="Portfolio 3" class="w-full h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
+                <div class="w-52 sm:w-60 md:w-80 flex-shrink-0">
+                    <img src="{{ asset('images/foot3.webp') }}" alt="Portfolio 3" class="w-full h-40 sm:h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
                 </div>
-                <div class="w-60 md:w-80 flex-shrink-0">
-                    <img src="{{ asset('images/foot4.webp') }}" alt="Portfolio 4" class="w-full h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
+                <div class="w-52 sm:w-60 md:w-80 flex-shrink-0">
+                    <img src="{{ asset('images/foot4.webp') }}" alt="Portfolio 4" class="w-full h-40 sm:h-48 md:h-64 object-cover rounded-2xl shadow-md hover:shadow-xl transition-all duration-300">
                 </div>
             </div>
         </div>
     </section>
 
     <!-- FOOTER NAVY -->
-    <footer style="background-color: #1e314b;" class="text-white py-5">
-        <div class="max-w-7xl mx-auto px-8 flex justify-between items-center text-xs text-gray-200">
+    <footer style="background-color: #1e314b;" class="text-white py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-200 text-center sm:text-left">
             <span class="font-serif-title text-2xl font-bold text-white">Nomimos</span>
             <span>&copy; 2025. NOMIMOS. All rights reserved.</span>
             <a href="https://www.instagram.com/nomimos.organizer" target="_blank" class="text-white hover:opacity-80">
@@ -178,5 +195,6 @@
         </div>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 </body>
 </html>

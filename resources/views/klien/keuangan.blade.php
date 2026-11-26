@@ -5,9 +5,12 @@
 
     <!-- BAGIAN 1: KEUANGAN WO -->
     <div class="space-y-4">
-        <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-black tracking-tight">
-            Keuangan WO
-        </h2>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1">
+            <h2 class="font-serif-title text-xl sm:text-2xl md:text-3xl font-bold text-black tracking-tight">
+                Keuangan WO
+            </h2>
+            <span class="text-[11px] text-slate-500 sm:hidden">← Geser tabel ke samping →</span>
+        </div>
 
         <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-100 overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[750px]">
@@ -81,9 +84,12 @@
 
     <!-- BAGIAN 2: KEUANGAN VENDOR -->
     <div class="space-y-4">
-        <h2 class="font-serif-title text-2xl md:text-3xl font-bold text-black tracking-tight">
-            Keuangan Vendor
-        </h2>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1">
+            <h2 class="font-serif-title text-xl sm:text-2xl md:text-3xl font-bold text-black tracking-tight">
+                Keuangan Vendor
+            </h2>
+            <span class="text-[11px] text-slate-500 sm:hidden">← Geser tabel ke samping →</span>
+        </div>
 
         <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-100 overflow-x-auto">
             <table class="w-full text-left border-collapse min-w-[650px]">
